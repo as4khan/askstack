@@ -1,0 +1,62 @@
+[
+  {
+    "request": "Implement the approved export feature",
+    "task": "feature",
+    "level": "standard",
+    "primary": "astack-build"
+  },
+  {
+    "request": "Please fix a typo in the heading",
+    "task": "feature",
+    "level": "fast",
+    "primary": "astack-build"
+  },
+  {
+    "request": "Fix the intermittent parser crash",
+    "task": "debugging",
+    "level": "standard",
+    "primary": "astack-debug"
+  },
+  {
+    "request": "Refactor the formatter while preserving its outputs",
+    "task": "refactoring",
+    "level": "standard",
+    "primary": "astack-refactor"
+  },
+  {
+    "request": "How does the authentication middleware work?",
+    "task": "investigation",
+    "level": "fast",
+    "primary": "references/investigation.md"
+  },
+  {
+    "request": "Design an import interface across services",
+    "task": "architecture",
+    "level": "rigorous",
+    "primary": "astack-architect"
+  },
+  {
+    "request": "Fix the performance regression in search",
+    "task": "performance",
+    "level": "standard",
+    "primary": "astack-perf"
+  },
+  {
+    "request": "Review the proposed architecture against the spec",
+    "task": "review",
+    "level": "standard",
+    "primary": "astack-review"
+  },
+  {
+    "request": "Could you explain how the queue works?",
+    "task": "learning",
+    "level": "fast",
+    "primary": "astack-teach"
+  },
+  {
+    "request": "Implement the production migration for user data",
+    "task": "feature",
+    "level": "rigorous",
+    "primary": "astack-build"
+  }
+]
