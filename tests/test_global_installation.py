@@ -118,19 +118,45 @@ class GlobalInstallationTests(unittest.TestCase):
     def test_standalone_alternate_profile_does_not_lock_the_active_home(self):
         held_lock = self.user_home / ".askstack-install-lock"
         held_lock.mkdir()
+        active_profile = self.user_home / ".codex"
+        existing_skill = active_profile / "skills/other-skill/SKILL.md"
+        existing_skill.parent.mkdir(parents=True)
+        existing_skill.write_bytes(b"# Existing skill\r\n")
+        (active_profile / "config.toml").write_bytes(b"# Existing settings\r\n")
+        (active_profile / "AGENTS.md").write_bytes(b"# Existing instructions\r\n")
+
+        def snapshot():
+            return {path.relative_to(self.user_home): None if path.is_dir() else path.read_bytes()
+                    for path in self.user_home.rglob("*")}
+
+        before = snapshot()
         alternate = self.root / "isolated alternate"
         alternate.mkdir()
-        env = os.environ.copy()
-        env.update(USERPROFILE=str(self.user_home), HOME=str(self.user_home),
-                   CODEX_HOME=str(self.user_home / ".codex"))
+        shell_home = self.root / "shell home"
+        shell_home.mkdir()
+        # PowerShell can create its own cache and module directories before running any script.
+        env = dict(os.environ, HOME=str(shell_home), USERPROFILE=str(shell_home),
+                   APPDATA=str(shell_home / "AppData/Roaming"), LOCALAPPDATA=str(shell_home / "AppData/Local"),
+                   XDG_CACHE_HOME=str(shell_home / "cache"), XDG_CONFIG_HOME=str(shell_home / "config"),
+                   XDG_DATA_HOME=str(shell_home / "data"), CODEX_HOME=str(active_profile))
+        launcher = self.root / "install-after-startup.ps1"
+        launcher.write_text(
+            "param($ActiveHome, $Installer, $Alternate)\n"
+            "# Give the installer the active home only after the shell has initialized.\n"
+            "$env:HOME = $ActiveHome\n"
+            "$env:USERPROFILE = $ActiveHome\n"
+            "& $Installer -CodexHome $Alternate -Apply\n"
+            "exit $LASTEXITCODE\n",
+            encoding="ascii",
+        )
         result = subprocess.run(
             [POWERSHELL, "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass",
-             "-File", str(self.source / "install.ps1"), "-CodexHome", str(alternate), "-Apply"],
+             "-File", str(launcher), str(self.user_home), str(self.source / "install.ps1"), str(alternate)],
             cwd=self.root, env=env, capture_output=True, text=True, timeout=20,
         )
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertTrue((alternate / "skills/askstack/astack-mode/SKILL.md").is_file())
-        self.assertEqual(list(self.user_home.iterdir()), [held_lock])
+        self.assertEqual(snapshot(), before)
 
     @unittest.skipUnless(os.name == "nt", "Windows junction behavior")
     def test_compatibility_path_cannot_redirect_writes_through_a_junction(self):

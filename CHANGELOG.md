@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Isolate PowerShell startup state from the active Codex profile fixture in installer tests.
 - Add `astack-ship` for GitHub issue dependencies, milestone branch and PR drafts, approval-gated shipping, and CI and review inspection.
 - Add Ubuntu and Windows GitHub Actions validation, installer and regression coverage, and a pull request template.
 - Add `astack-loop` for checkpointed implementation, review, correction, and mandatory verification with configurable budgets.
